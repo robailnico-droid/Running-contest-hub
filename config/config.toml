@@ -1,0 +1,98 @@
+# Configuration du moteur RUNNING CONTEST HUB.
+# Tu peux modifier ce fichier directement sur github.com (icône crayon).
+
+[notion]
+# Identifiants des bases (data sources) créées en phase 2.
+concours = "4310b354-acbc-81db-9dff-000bd2f25cec"
+participations = "4310b354-acbc-81fd-9285-000be43b86e4"
+sources = "4310b354-acbc-81d3-8263-000bffa5ffd8"
+
+[llm]
+# Ordre d'essai : le premier fournisseur qui répond est utilisé.
+gemini_model = "gemini-3.5-flash-lite"
+gemini_fallback_model = "gemini-3.8-flash"
+groq_model = "openai/gpt-oss-120b"
+# Pause entre deux analyses (secondes) pour rester sous les quotas gratuits.
+pause_seconds = 5
+
+[limits]
+# Nombre maximal de pages analysées par l'IA à chaque passage.
+max_candidates_per_run = 25
+# Résultats demandés à Tavily par requête.
+tavily_results_per_query = 8
+# Recherches ciblées sur les sources actives sans flux RSS (1 crédit Tavily chacune).
+max_site_searches_per_run = 10
+# Nombre de caractères de texte envoyés à l'IA par concours.
+max_chars_for_llm = 14000
+
+[scoring]
+# Seuil sous lequel un concours est créé mais classé "À examiner".
+min_score_to_validate = 40
+
+# Domaines jamais ouverts automatiquement (conditions d'utilisation).
+[safety]
+never_fetch_domains = [
+  "instagram.com", "facebook.com", "fb.com", "tiktok.com",
+  "x.com", "twitter.com", "threads.net",
+]
+
+# ---------------------------------------------------------------------------
+# Profils de recherche. Le profil du jour est choisi automatiquement
+# (lundi, mercredi, vendredi, dimanche). Ajoute ou retire des requêtes ici.
+# ---------------------------------------------------------------------------
+
+[profiles.lundi]
+label = "Équipement et marques running"
+categories = ["Chaussures", "Matériel", "Vêtements"]
+queries = [
+  "concours gagner chaussures running",
+  "jeu concours chaussures trail à gagner",
+  "concours gagner équipement trail running",
+  "jeu concours tenue running à gagner",
+  "concours marque running France à gagner",
+  "concours instagram chaussures running à gagner",
+  "giveaway trail running France",
+  "tirage au sort sac trail frontale à gagner",
+]
+
+[profiles.mercredi]
+label = "Dossards et organisateurs de trails"
+categories = ["Dossards"]
+queries = [
+  "concours gagner dossard trail",
+  "jeu concours dossard marathon à gagner",
+  "dossards à gagner course à pied",
+  "concours dossard ultra trail tirage au sort",
+  "gagnez votre dossard trail 2027",
+  "concours instagram dossard trail à gagner",
+  "jeu concours inscription semi-marathon offerte",
+  "dossard offert concours course route",
+]
+
+[profiles.vendredi]
+label = "Nutrition et électronique"
+categories = ["Nutrition", "Montres GPS"]
+queries = [
+  "concours gagner montre GPS running",
+  "jeu concours montre Garmin Coros Suunto à gagner",
+  "concours écouteurs sport running à gagner",
+  "concours nutrition sportive à gagner gels barres",
+  "jeu concours boisson énergétique trail à gagner",
+  "concours compléments sportifs endurance à gagner",
+  "giveaway montre GPS trail France",
+  "concours instagram nutrition running à gagner",
+]
+
+[profiles.dimanche]
+label = "Recherche globale et vérification des doublons"
+categories = ["Dossards", "Chaussures", "Matériel", "Montres GPS", "Nutrition", "Vêtements"]
+queries = [
+  "jeu concours running à gagner",
+  "concours trail à gagner cette semaine",
+  "concours course à pied France lots",
+  "jeu concours sport outdoor trail gagner",
+  "concours coureurs à gagner règlement",
+  "jeu concours magazine running",
+  "concours marathon à gagner",
+  "concours ultra trail matériel à gagner",
+]
