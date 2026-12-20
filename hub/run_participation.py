@@ -101,10 +101,6 @@ class Processor:
     # -- logique -----------------------------------------------------------
     def can_auto(self, c: dict) -> str | None:
         """Renvoie None si l'agent peut participer seul, sinon la raison du mode manuel."""
-        if not self.part_cfg.get("envoi_automatique", True):
-            return "envoi automatique désactivé dans config.toml"
-        if not self.profile:
-            return "secret PROFIL_PARTICIPANT absent : participation à faire à la main"
         if N.read_prop(c, "Mode de participation prévu") != AUTO_MODE:
             return "participation prévue à la main (réseau social, CAPTCHA ou étapes spéciales)"
         if SOCIAL_ACTIONS & set(N.read_prop(c, "Actions obligatoires") or []):
@@ -114,6 +110,8 @@ class Processor:
             return "pas d'adresse de concours"
         if is_domain_blocked(url, self.cfg["safety"]["never_fetch_domains"]):
             return "réseau social : jamais ouvert par l'agent"
+        if not self.part_cfg.get("envoi_automatique", True) or not self.profile:
+            return "formulaire web à remplir toi-même (aucune coordonnée n'est enregistrée)"
         if self.filler is None:
             return "navigateur indisponible"
         return None
