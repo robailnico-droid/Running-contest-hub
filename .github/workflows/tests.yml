@@ -15,4 +15,6 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt pytest
+      - name: Navigateur pour le test du formulaire
+        run: python -m playwright install --with-deps chromium
       - run: python -m pytest -q

@@ -34,6 +34,15 @@ min_score_to_validate = 40
 # Catégories que Nico ne veut plus : ces concours sont écartés sans fiche.
 excluded_categories = ["Dossards"]
 
+[participation]
+# Après ta validation (Statut « Prêt à participer »), l'agent remplit et envoie lui-même
+# les formulaires web simples. Mets false pour tout faire à la main.
+envoi_automatique = true
+# true = l'agent remplit le formulaire et fait une capture, mais n'appuie jamais sur « Envoyer ».
+simulation = false
+# Nombre maximal de fiches traitées par passage.
+max_par_passage = 10
+
 # Domaines jamais ouverts automatiquement (conditions d'utilisation).
 [safety]
 never_fetch_domains = [

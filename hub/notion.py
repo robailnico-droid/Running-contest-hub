@@ -66,6 +66,9 @@ class Notion:
             body["children"] = children[:100]
         return self._request("POST", "/pages", body)
 
+    def get_page(self, page_id: str) -> dict:
+        return self._request("GET", f"/pages/{page_id}")
+
     def update_page(self, page_id: str, properties: dict) -> dict:
         return self._request("PATCH", f"/pages/{page_id}", {"properties": properties})
 

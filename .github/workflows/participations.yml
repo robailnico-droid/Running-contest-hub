@@ -1,0 +1,55 @@
+name: Traiter mes validations
+
+on:
+  schedule:
+    # Toutes les 2 h de 7h15 à 21h15 (heure de Paris en hiver)
+    - cron: "15 6-20/2 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Simulation (n'écrit rien dans Notion, n'envoie rien)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: participations
+  cancel-in-progress: false
+
+jobs:
+  participations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+      PROFIL_PARTICIPANT: ${{ secrets.PROFIL_PARTICIPANT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+      - name: Y a-t-il un formulaire à remplir ?
+        id: check
+        run: python -m hub.run_participation --check-browser
+      - name: Installer le navigateur
+        if: steps.check.outputs.browser == 'true'
+        run: python -m playwright install --with-deps chromium
+      - name: Traiter les fiches « Prêt à participer »
+        run: |
+          ARGS=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="--dry-run"; fi
+          if [ "${{ steps.check.outputs.browser }}" != "true" ]; then export HUB_NO_BROWSER=1; fi
+          python -m hub.run_participation $ARGS
+      - name: Garder le journal et les captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: participations-${{ github.run_id }}
+          path: runs/
+          if-no-files-found: ignore
+          retention-days: 90
