@@ -38,7 +38,8 @@ DAY_NAMES = {"lundi": "Lundi", "mercredi": "Mercredi", "vendredi": "Vendredi", "
 
 
 def decide_status(a: Analysis, score: int, min_score: int) -> str:
-    if (a.eligibility == "oui" and a.deadline and not a.purchase_required
+    # « À valider » seulement si la page elle-même a été lue (pas un simple extrait de recherche)
+    if (a.source_read and a.eligibility == "oui" and a.deadline and not a.purchase_required
             and score >= min_score and a.reliability != "faible"):
         return "À valider"
     return "À examiner"

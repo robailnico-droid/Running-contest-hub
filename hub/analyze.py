@@ -41,6 +41,8 @@ Règles :
 - "plateforme" parmi {PLATFORMS}.
 - "eligible_france" : "oui", "non" ou "a_verifier".
 - "pertinence_running" : entier de 0 à 10 (10 = lot directement utile à un coureur ou traileur).
+  Un produit de mode ou de lifestyle (baskets de ville, sneakers collector, vêtements non sportifs),
+  un séjour ou un produit sans lien avec la course à pied vaut au plus 3, même si c'est une chaussure.
 - "difficulte" : "facile", "moyen" ou "difficile".
 - "fiabilite_organisateur" : "elevee" (marque ou organisateur connu, règlement clair),
   "moyenne", "faible" (signaux d'arnaque) ou "inconnue".
@@ -138,6 +140,7 @@ class Analysis:
     suggested_comment: str = ""
     form_fields: list[str] = field(default_factory=list)
     uncertain: list[str] = field(default_factory=list)
+    source_read: bool = True
     expired: bool = False
     model: str = ""
 
@@ -205,6 +208,7 @@ def validate(raw: dict, source_text: str, today: date, origin_url: str,
 
     rules = _str(raw.get("url_reglement"), 500)
     a.rules_url = rules if rules.startswith("http") else ""
+    a.source_read = source_was_read
     if not source_was_read:
         a.uncertain.append("Page non lue directement (réseau social ou site inaccessible) : "
                            "analyse fondée sur l'extrait de recherche.")

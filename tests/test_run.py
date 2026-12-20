@@ -162,3 +162,14 @@ def test_bib_contests_are_excluded(run):
     summary = run.run()
     assert not [c for c in notion.created if c[0] == "C"]
     assert sum("catégorie exclue" in i["raison"] for i in summary["ignores"]) == 3
+
+
+def test_snippet_only_contest_is_never_ready_to_validate(run):
+    """Instagram : la page n'est jamais lue, la fiche reste « À examiner » même si tout semble bon."""
+    notion = FakeNotion()
+    install(run, notion, set(), [raw(plateforme="Instagram")])
+    run.discover = lambda s: [Candidate("https://www.instagram.com/p/xyz", "Concours frontale",
+                                        "au 20 décembre 2026 inclus résidant en France métropolitaine", "tavily")]
+    run.run()
+    card = [c for c in notion.created if c[0] == "C"][0][1]
+    assert card["Statut"]["status"]["name"] == "À examiner"
