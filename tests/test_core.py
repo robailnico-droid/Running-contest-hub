@@ -139,3 +139,17 @@ def test_html_extraction_finds_rules_form_and_captcha():
     assert page.rules_links == ["https://x.fr/reglement.pdf"]
     assert page.has_form and page.has_captcha
     assert "alert" not in page.text and "Gagnez une paire" in page.text
+
+
+def test_generic_policy_pages_are_not_taken_for_contest_rules():
+    from hub.fetch import GENERIC_POLICY_RE as R
+    assert R.search("https://policies.google.com/terms")
+    assert R.search("https://marque.fr/politique-de-confidentialite")
+    assert not R.search("https://marque.fr/reglement-jeu-concours.pdf")
+
+
+def test_threads_is_never_fetched():
+    from hub.config import load_config
+    from hub.dedupe import is_domain_blocked
+    assert is_domain_blocked("https://www.threads.com/@run_ix/post/x",
+                             load_config()["safety"]["never_fetch_domains"])

@@ -55,6 +55,11 @@ def html_to_page(url: str, html: str, status: int | None = None, final_url: str 
     return page
 
 
+GENERIC_POLICY_RE = re.compile(
+    r"policies\.google|google\.com/(intl/[^/]+/)?policies|apple\.com/legal|"
+    r"privacy|confidentialit|cookies?(-policy)?\b", re.I)
+
+
 class Fetcher:
     def __init__(self, blocked_domains: list[str], use_browser: bool = True) -> None:
         self.blocked = blocked_domains
@@ -129,6 +134,8 @@ class Fetcher:
                     continue
                 if is_domain_blocked(link, self.blocked) or "share" in link.lower():
                     continue
+                if GENERIC_POLICY_RE.search(link):
+                    continue  # CGU d'un grand site (Google, Apple...) : pas le règlement du jeu
                 candidate = self.get(link)
                 if candidate.ok and len(candidate.text) > 300:
                     rules = candidate
