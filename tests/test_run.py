@@ -71,8 +71,8 @@ def test_full_pass_creates_one_card_and_skips_duplicates(run):
                                                   "Statut": "À valider"})])
     install(run, notion, {"https://new.fr/jeu", "https://dup.fr/jeu"}, [raw(), raw()])
     run.discover = lambda sources: [
-        Candidate("https://new.fr/jeu", "Concours dossards", "", "tavily", "q"),
-        Candidate("https://dup.fr/jeu", "Concours dossards bis", "", "tavily", "q"),
+        Candidate("https://new.fr/jeu", "Concours frontales", "", "tavily", "q"),
+        Candidate("https://dup.fr/jeu", "Concours frontales bis", "", "tavily", "q"),
         Candidate("https://mort.fr/jeu", "Concours", "", "tavily", "q"),
     ]
     summary = run.run()
@@ -141,8 +141,24 @@ def test_off_topic_contest_is_skipped_and_social_domains_never_proposed(run):
     notion = FakeNotion()
     install(run, notion, {"https://gourmand.fr/jeu"}, [raw(pertinence_running=1), raw(plateforme="Instagram")])
     run.discover = lambda s: [Candidate("https://gourmand.fr/jeu", "Concours séjour gourmand", "", "tavily"),
-                              Candidate("https://www.instagram.com/p/xyz", "Concours dossard", "gagnez", "tavily")]
+                              Candidate("https://www.instagram.com/p/xyz", "Concours frontale", "gagnez", "tavily")]
     summary = run.run()
     assert any("hors running" in i["raison"] for i in summary["ignores"])
     assert not [c for c in notion.created if c[0] == "S"]
     assert len([c for c in notion.created if c[0] == "C"]) == 1
+
+
+def test_bib_contests_are_excluded(run):
+    """Nico ne veut plus de concours de dossards (config excluded_categories)."""
+    notion = FakeNotion()
+    install(run, notion, {"https://a.fr/jeu", "https://b.fr/jeu"},
+            [raw(categorie="Dossards", nom="Gagnez votre dossard", description_lot="1 dossard"),
+             raw(categorie="Autre", nom="Jeu de Noël", description_lot="4 dossards pour La Stéphanoise")])
+    run.discover = lambda s: [
+        Candidate("https://titre.fr/jeu", "Gagnez votre dossard pour le trail", "", "tavily"),
+        Candidate("https://a.fr/jeu", "Jeu concours", "", "tavily"),
+        Candidate("https://b.fr/jeu", "Jeu concours de Noël", "", "tavily"),
+    ]
+    summary = run.run()
+    assert not [c for c in notion.created if c[0] == "C"]
+    assert sum("catégorie exclue" in i["raison"] for i in summary["ignores"]) == 3

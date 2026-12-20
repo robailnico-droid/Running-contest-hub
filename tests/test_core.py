@@ -10,7 +10,7 @@ from hub.scoring import compute_score
 TODAY = date(2026, 12, 9)
 
 SOURCE = """Grand jeu concours Trail Nature 2027.
-Gagnez 2 dossards pour le Trail des Crêtes (valeur 90 €).
+Gagnez 2 frontales Trail des Crêtes (valeur 90 €).
 Le jeu est ouvert du 1er décembre 2026 au 20 décembre 2026 inclus.
 Article 2 : le jeu est ouvert à toute personne majeure résidant en France métropolitaine.
 Pour participer, remplissez le formulaire."""
@@ -18,9 +18,9 @@ Pour participer, remplissez le formulaire."""
 
 def raw(**over):
     base = {
-        "est_un_concours": True, "est_ouvert": True, "nom": "Dossards Trail des Crêtes",
-        "organisateur": "Trail Nature", "categorie": "Dossards",
-        "description_lot": "2 dossards Trail des Crêtes", "valeur_lot_eur": 90,
+        "est_un_concours": True, "est_ouvert": True, "nom": "Frontales Trail des Crêtes",
+        "organisateur": "Trail Nature", "categorie": "Matériel",
+        "description_lot": "2 frontales Trail des Crêtes", "valeur_lot_eur": 90,
         "date_limite": "2026-12-20", "preuve_date": "au 20 décembre 2026 inclus",
         "url_reglement": "https://example.org/reglement", "pays_autorises": ["France métropolitaine uniquement"],
         "eligible_france": "oui",

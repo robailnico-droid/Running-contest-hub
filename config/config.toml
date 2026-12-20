@@ -31,6 +31,8 @@ max_chars_for_llm = 14000
 min_running_relevance = 5
 # Seuil sous lequel un concours est créé mais classé "À examiner".
 min_score_to_validate = 40
+# Catégories que Nico ne veut plus : ces concours sont écartés sans fiche.
+excluded_categories = ["Dossards"]
 
 # Domaines jamais ouverts automatiquement (conditions d'utilisation).
 [safety]
@@ -60,17 +62,17 @@ queries = [
 ]
 
 [profiles.mercredi]
-label = "Dossards et organisateurs de trails"
-categories = ["Dossards"]
+label = "Vêtements, accessoires et récupération"
+categories = ["Vêtements", "Matériel"]
 queries = [
-  "concours gagner dossard trail",
-  "jeu concours dossard marathon à gagner",
-  "dossards à gagner course à pied",
-  "concours dossard ultra trail tirage au sort",
-  "gagnez votre dossard trail 2027",
-  "concours instagram dossard trail à gagner",
-  "jeu concours inscription semi-marathon offerte",
-  "dossard offert concours course route",
+  "jeu concours vêtements running à gagner",
+  "concours gagner veste trail",
+  "jeu concours sac d'hydratation trail à gagner",
+  "concours gagner lampe frontale trail",
+  "jeu concours bâtons trail à gagner",
+  "concours matériel récupération sportive à gagner",
+  "concours chaussettes compression running à gagner",
+  "jeu concours lunettes sport running à gagner",
 ]
 
 [profiles.vendredi]
@@ -89,7 +91,7 @@ queries = [
 
 [profiles.dimanche]
 label = "Recherche globale et vérification des doublons"
-categories = ["Dossards", "Chaussures", "Matériel", "Montres GPS", "Nutrition", "Vêtements"]
+categories = ["Chaussures", "Matériel", "Montres GPS", "Nutrition", "Vêtements"]
 queries = [
   "jeu concours running à gagner",
   "concours trail à gagner cette semaine",
@@ -97,6 +99,6 @@ queries = [
   "jeu concours sport outdoor trail gagner",
   "concours coureurs à gagner règlement",
   "jeu concours magazine running",
-  "concours marathon à gagner",
+  "concours coureur matériel lots à gagner",
   "concours ultra trail matériel à gagner",
 ]

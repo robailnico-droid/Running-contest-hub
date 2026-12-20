@@ -13,6 +13,7 @@ import argparse
 import json
 import logging
 import os
+import re
 import sys
 import time
 from dataclasses import asdict
@@ -106,6 +107,9 @@ def page_body(a: Analysis, cand: Candidate) -> list[dict]:
     blocks.append(N.paragraph("Aucune participation n'est envoyée sans ta validation "
                               "(Statut → « Prêt à participer »)."))
     return blocks
+
+
+DOSSARD_RE = re.compile(r"\bdossards?\b|\bbibs?\b|inscriptions? (offertes?|gratuites?)", re.I)
 
 
 class Run:
@@ -210,7 +214,17 @@ class Run:
         return list(unique.values())[: self.cfg["limits"]["max_candidates_per_run"]]
 
     # -- analyse ---------------------------------------------------------------
+    def is_excluded(self, category: str, text: str) -> bool:
+        """Catégories que Nico ne veut plus (config [scoring] excluded_categories)."""
+        excluded = self.cfg["scoring"].get("excluded_categories", [])
+        if category in excluded:
+            return True
+        return "Dossards" in excluded and bool(DOSSARD_RE.search(text or ""))
+
     def analyse(self, c: Candidate, existing_id: str | None = None) -> None:
+        if not existing_id and self.is_excluded("", c.title):
+            self.summary["ignores"].append({"url": c.url, "raison": "catégorie exclue (titre)"})
+            return
         blocked = is_domain_blocked(c.url, self.cfg["safety"]["never_fetch_domains"])
         page, rules, text = (None, None, "")
         if not blocked:
@@ -231,8 +245,10 @@ class Run:
         a = validate(raw, source_text, self.today, c.url, source_was_read=bool(text))
         a.model = model
         off_topic = a.is_contest and a.relevance < self.cfg["scoring"].get("min_running_relevance", 5)
-        if a.expired or a.eligibility == "non" or not a.is_contest or off_topic:
+        excluded = a.is_contest and self.is_excluded(a.category, f"{a.name} {a.prize}")
+        if a.expired or a.eligibility == "non" or not a.is_contest or off_topic or excluded:
             reason = ("pas un concours" if not a.is_contest else
+                      f"catégorie exclue ({a.category})" if excluded else
                       f"hors running (pertinence {a.relevance}/10)" if off_topic else
                       "expiré" if a.expired else "non accessible depuis la France")
             self.summary["ignores"].append({"url": c.url, "raison": reason})
