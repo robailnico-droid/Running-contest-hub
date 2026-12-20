@@ -42,6 +42,14 @@ des fiches dans Notion. **Il ne participe à un concours qu'après ta validation
      « Participé ») : l'autre base se met à jour au passage suivant.
 4. Une seule participation par concours ; une fiche expirée n'est jamais envoyée.
 
+### Raccourci iOS « Traiter mes validations »
+
+App Raccourcis → **+** → action **Ouvrir les URL** avec
+`https://github.com/robailnico-droid/Running-contest-hub/actions/workflows/participations.yml`
+→ nomme-le « Traiter mes validations » → Partager → **Sur l'écran d'accueil**.
+Sur la page qui s'ouvre (connecté à GitHub) : **Run workflow** → **Run workflow**.
+Aucun jeton n'est stocké dans le raccourci.
+
 Réglages dans `config.toml`, section `[participation]` : `envoi_automatique` (false = tout à la
 main) et `simulation` (true = remplit et capture sans jamais envoyer).
 
