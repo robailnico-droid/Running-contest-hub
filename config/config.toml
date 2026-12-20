@@ -26,6 +26,9 @@ max_site_searches_per_run = 10
 max_chars_for_llm = 14000
 
 [scoring]
+# Pertinence running minimale (0 à 10, estimée par l'IA) pour garder un concours.
+# Exemple : un séjour gourmand ou une voiture sont écartés.
+min_running_relevance = 5
 # Seuil sous lequel un concours est créé mais classé "À examiner".
 min_score_to_validate = 40
 
@@ -33,7 +36,8 @@ min_score_to_validate = 40
 [safety]
 never_fetch_domains = [
   "instagram.com", "facebook.com", "fb.com", "tiktok.com",
-  "x.com", "twitter.com", "threads.net",
+  "x.com", "twitter.com", "threads.net", "linkedin.com", "pinterest.com",
+  "whatsapp.com", "youtube.com", "story.tl", "linktr.ee",
 ]
 
 # ---------------------------------------------------------------------------

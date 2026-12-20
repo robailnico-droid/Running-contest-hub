@@ -47,7 +47,7 @@ def html_to_page(url: str, html: str, status: int | None = None, final_url: str 
         label = f"{a.get_text(' ', strip=True)} {a['href']}"
         if RULES_WORDS.search(label):
             links.append(urljoin(page.final_url, a["href"]))
-    page.rules_links = list(dict.fromkeys(l for l in links if l.startswith("http")))[:5]
+    page.rules_links = list(dict.fromkeys(l for l in links if l.startswith("http")))[:8]
     for tag in soup(["script", "style", "noscript", "svg", "nav", "footer", "header", "iframe"]):
         tag.decompose()
     text = soup.get_text("\n", strip=True)
@@ -126,6 +126,8 @@ class Fetcher:
         if page.ok:
             for link in page.rules_links:
                 if link.rstrip("/") == page.final_url.rstrip("/"):
+                    continue
+                if is_domain_blocked(link, self.blocked) or "share" in link.lower():
                     continue
                 candidate = self.get(link)
                 if candidate.ok and len(candidate.text) > 300:

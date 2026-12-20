@@ -135,3 +135,14 @@ def test_never_submits_anything(run):
     src = inspect.getsource(rs) + inspect.getsource(hub.fetch)
     for forbidden in (".click(", ".fill(", ".submit(", "type=\"submit\"", "press("):
         assert forbidden not in src
+
+
+def test_off_topic_contest_is_skipped_and_social_domains_never_proposed(run):
+    notion = FakeNotion()
+    install(run, notion, {"https://gourmand.fr/jeu"}, [raw(pertinence_running=1), raw(plateforme="Instagram")])
+    run.discover = lambda s: [Candidate("https://gourmand.fr/jeu", "Concours séjour gourmand", "", "tavily"),
+                              Candidate("https://www.instagram.com/p/xyz", "Concours dossard", "gagnez", "tavily")]
+    summary = run.run()
+    assert any("hors running" in i["raison"] for i in summary["ignores"])
+    assert not [c for c in notion.created if c[0] == "S"]
+    assert len([c for c in notion.created if c[0] == "C"]) == 1

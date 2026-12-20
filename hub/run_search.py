@@ -230,8 +230,10 @@ class Run:
             time.sleep(self.cfg["llm"]["pause_seconds"])
         a = validate(raw, source_text, self.today, c.url, source_was_read=bool(text))
         a.model = model
-        if a.expired or a.eligibility == "non" or not a.is_contest:
+        off_topic = a.is_contest and a.relevance < self.cfg["scoring"].get("min_running_relevance", 5)
+        if a.expired or a.eligibility == "non" or not a.is_contest or off_topic:
             reason = ("pas un concours" if not a.is_contest else
+                      f"hors running (pertinence {a.relevance}/10)" if off_topic else
                       "expiré" if a.expired else "non accessible depuis la France")
             self.summary["ignores"].append({"url": c.url, "raison": reason})
             if existing_id:
@@ -287,6 +289,8 @@ class Run:
 
     def ensure_source(self, page_url: str, a: Analysis) -> str | None:
         dom = domain_of(page_url)
+        if is_domain_blocked(page_url, self.cfg["safety"]["never_fetch_domains"]):
+            return None
         if not dom or dom in self.sources:
             return self.sources.get(dom, {}).get("id")
         kind = {"Instagram": "Instagram", "Facebook": "Facebook"}.get(a.platform, "Site de marque")
