@@ -140,6 +140,7 @@ class FakeFiller:
 def cfg():
     c = load_config()
     c["notion"] = {"concours": "C", "participations": "P", "sources": "S"}
+    c["participation"]["envoi_automatique"] = True  # mode testé ; désactivé dans la config de Nico
     return c
 
 
@@ -210,3 +211,12 @@ def test_manual_entry_marked_sent_updates_contest(cfg):
     s = make(cfg, notion, FakeFiller(Outcome("envoyee"))).run()
     assert notion.c["c1"]["properties"]["Statut"]["status"]["name"] == "Participé"
     assert s["synchronisees"]
+
+
+def test_automatic_entry_off_in_config_means_everything_is_manual(cfg):
+    cfg["participation"]["envoi_automatique"] = False
+    notion = FakeNotion([concours("c1")])
+    filler = FakeFiller(Outcome("envoyee"))
+    make(cfg, notion, filler).run()
+    assert filler.calls == []
+    assert notion.created[0]["Statut"]["select"]["name"] == "Préparée"
