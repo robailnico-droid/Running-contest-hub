@@ -173,3 +173,14 @@ def test_snippet_only_contest_is_never_ready_to_validate(run):
     run.run()
     card = [c for c in notion.created if c[0] == "C"][0][1]
     assert card["Statut"]["status"]["name"] == "À examiner"
+
+
+def test_shoe_contest_with_bonus_bib_is_kept(run):
+    """Lot principal = chaussures, dossard en bonus : le concours est gardé."""
+    notion = FakeNotion()
+    install(run, notion, {"https://stadion.fr/jeu"},
+            [raw(categorie="Chaussures", nom="La chaussure de running de votre choix",
+                 description_lot="Une paire de chaussures de running au choix, et un dossard en bonus")])
+    run.discover = lambda s: [Candidate("https://stadion.fr/jeu", "Jeu concours chaussure de running", "", "tavily")]
+    run.run()
+    assert len([c for c in notion.created if c[0] == "C"]) == 1

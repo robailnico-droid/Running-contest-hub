@@ -220,6 +220,10 @@ class Run:
         excluded = self.cfg["scoring"].get("excluded_categories", [])
         if category in excluded:
             return True
+        # Le mot « dossard » n'exclut que si le lot principal n'a pas d'autre catégorie :
+        # « une paire de chaussures + un dossard en bonus » reste gardé.
+        if category not in ("", "Autre"):
+            return False
         return "Dossards" in excluded and bool(DOSSARD_RE.search(text or ""))
 
     def analyse(self, c: Candidate, existing_id: str | None = None) -> None:
