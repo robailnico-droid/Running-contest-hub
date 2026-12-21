@@ -404,6 +404,12 @@ def write_summary(summary: dict) -> None:
         md.append(f"  - {c['statut']} · {c['score']} · {c['nom']}")
     for e in summary["erreurs"]:
         md.append(f"  - ⚠️ {e}")
+    if summary["ignores"]:
+        from collections import Counter
+        kinds = Counter(i["raison"].split(" (")[0].split(" de ")[0] for i in summary["ignores"])
+        md.append("- Raisons d'écart : " + ", ".join(f"{k} ×{n}" for k, n in kinds.most_common()))
+        for i in summary["ignores"]:
+            md.append(f"  - {i['raison'][:90]} · {i['url'][:110]}")
     text = "\n".join(md)
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
