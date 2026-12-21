@@ -38,7 +38,7 @@ jobs:
         run: python -m hub.run_participation --check-browser
       - name: Installer le navigateur
         if: steps.check.outputs.browser == 'true'
-        run: python -m playwright install --with-deps chromium
+        run: python -m playwright install --with-deps chromium || (sleep 30 && python -m playwright install --with-deps chromium) || echo "::warning::Navigateur indisponible : lecture des pages sans rendu JavaScript"
       - name: Traiter les fiches « Prêt à participer »
         run: |
           ARGS=""
